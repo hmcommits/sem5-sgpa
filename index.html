@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Semester V — Marks &amp; SGPA Pointer Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="page-header">
+      <div class="header-copy">
+        <div class="eyebrow">University of Mumbai · B.E. Computer Engineering · NEP 2020 (w.e.f. 2026-27)</div>
+        <h1>Semester V — Marks &amp; SGPA Calculator</h1>
+        <p class="subtitle">
+          Enter your marks below to compute subject-wise grades, grade points, and your official 24-credit SGPA pointer.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btn-sample" class="btn btn-secondary">Load Sample Marks</button>
+        <button type="button" id="btn-clear" class="btn btn-ghost">Clear All</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="SGPA Summary">
+      <div class="kpi-card kpi-primary">
+        <div class="kpi-label">SGPA Pointer</div>
+        <div class="kpi-value-row">
+          <span id="kpi-sgpa" class="kpi-value">0.00</span>
+          <span class="kpi-denom">/ 10.00</span>
+        </div>
+        <div id="kpi-sgpa-formula" class="kpi-meta">Σ(GP × Credit) ÷ 24 = 0 / 24</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Marks Obtained</div>
+        <div class="kpi-value-row">
+          <span id="kpi-total-marks" class="kpi-value">0</span>
+          <span class="kpi-denom">/ 825</span>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div id="kpi-marks-bar" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Overall Percentage</div>
+        <div class="kpi-value-row">
+          <span id="kpi-overall-pct" class="kpi-value">0.00%</span>
+        </div>
+        <div id="kpi-grade-status" class="kpi-meta">0 of 12 subjects passing (≥ 40%)</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Weighted Grade Points</div>
+        <div class="kpi-value-row">
+          <span id="kpi-gp-credit" class="kpi-value">0</span>
+          <span class="kpi-denom">/ 240</span>
+        </div>
+        <div id="kpi-progress" class="kpi-meta">24 Credits · 0 / 26 fields entered</div>
+      </div>
+    </section>
+
+    <div id="validation-banner" class="alert-banner hidden" role="alert">
+      <div class="alert-title">Input Validation Notice</div>
+      <ul id="validation-list" class="alert-list"></ul>
+    </div>
+
+    <section class="card" aria-labelledby="section-entry-title">
+      <div class="card-header">
+        <div>
+          <h2 id="section-entry-title">1. Marks Entry</h2>
+          <p class="card-desc">
+            Enter obtained marks in the highlighted fields. Max marks (<span class="fixed-hint">blue</span>) are fixed by the Semester V scheme; totals update automatically. Blank fields count as 0.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table entry-table">
+          <thead>
+            <tr>
+              <th class="col-subject">Subject</th>
+              <th class="col-num">IAT-I</th>
+              <th class="col-num">IAT-II</th>
+              <th class="col-num">Total IAT</th>
+              <th class="col-num">End Sem. Exam</th>
+              <th class="col-num">Term Work (TW)</th>
+              <th class="col-num">Oral &amp; Pract.</th>
+              <th class="col-num">Total Obtained</th>
+            </tr>
+          </thead>
+          <tbody id="entry-tbody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td>TOTAL</td>
+              <td id="tot-iat1" class="num-cell">0</td>
+              <td id="tot-iat2" class="num-cell">0</td>
+              <td class="num-cell">
+                <span id="tot-iat-obt">0</span>
+                <span class="max-tag">/ <span id="tot-iat-max" class="fixed-val">200</span></span>
+              </td>
+              <td class="num-cell">
+                <span id="tot-end-obt">0</span>
+                <span class="max-tag">/ <span id="tot-end-max" class="fixed-val">300</span></span>
+              </td>
+              <td class="num-cell">
+                <span id="tot-tw-obt">0</span>
+                <span class="max-tag">/ <span id="tot-tw-max" class="fixed-val">225</span></span>
+              </td>
+              <td class="num-cell">
+                <span id="tot-oral-obt">0</span>
+                <span class="max-tag">/ <span id="tot-oral-max" class="fixed-val">100</span></span>
+              </td>
+              <td class="num-cell grand-total-cell">
+                <span id="tot-grand-obt">0</span>
+                <span class="max-tag">/ <span id="tot-grand-max" class="fixed-val">825</span></span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="card-footer-note">
+        <strong>Elective &amp; Course Notes:</strong> Program Elective-I (choose one): Datawarehouse &amp; Mining / Computer Graphics / Internet Programming. Open Elective: University's cross-faculty bucket. IKS: Indian Knowledge System, common syllabus per group.
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="section-sgpa-title">
+      <div class="card-header">
+        <div>
+          <h2 id="section-sgpa-title">2. SGPA Calculation — Official 12-Subject Structure</h2>
+          <p class="card-desc">
+            Marks Obtained and Max Marks are linked directly from your entries above; Credit values (<span class="fixed-hint">blue</span>) are fixed by the Semester V Examination Scheme.
+          </p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table sgpa-table">
+          <thead>
+            <tr>
+              <th class="col-idx">#</th>
+              <th class="col-subject">Subject</th>
+              <th class="col-num">Marks Obtained</th>
+              <th class="col-num">Max Marks</th>
+              <th class="col-num">Percentage</th>
+              <th class="col-num">Credit</th>
+              <th class="col-center">Grade</th>
+              <th class="col-num">Grade Point (GP)</th>
+              <th class="col-num">GP × Credit</th>
+            </tr>
+          </thead>
+          <tbody id="sgpa-tbody"></tbody>
+          <tfoot>
+            <tr class="total-row">
+              <td></td>
+              <td>TOTAL</td>
+              <td id="sgpa-tot-obt" class="num-cell">0</td>
+              <td id="sgpa-tot-max" class="num-cell fixed-val">825</td>
+              <td id="sgpa-tot-pct" class="num-cell">0.00%</td>
+              <td id="sgpa-tot-credits" class="num-cell fixed-val">24</td>
+              <td class="center-cell">—</td>
+              <td class="num-cell">—</td>
+              <td id="sgpa-tot-gpxc" class="num-cell">0</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div class="sgpa-result-bar">
+        <div class="sgpa-result-formula">
+          <span class="sgpa-eq-label">SGPA</span>
+          <span class="sgpa-eq-text">Σ(GP × Credit) ÷ ΣCredit</span>
+          <span id="sgpa-fraction" class="sgpa-eq-fraction">= 0 ÷ 24</span>
+        </div>
+        <div class="sgpa-result-pill">
+          <span class="sgpa-result-title">Calculated SGPA</span>
+          <span id="sgpa-final-value" class="sgpa-result-number">0.00</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card scale-card" aria-labelledby="section-scale-title">
+      <div class="card-header">
+        <div>
+          <h2 id="section-scale-title">3. Grading Scale Reference</h2>
+          <p class="card-desc">Exact percentage-to-grade mapping used per subject in the Semester V scheme.</p>
+        </div>
+      </div>
+      <div id="grade-scale-grid" class="grade-scale-grid"></div>
+      <p class="source-note">
+        Source: University of Mumbai — Program Structure for Third Year of Computer Engineering, Semester V (draft syllabus, NEP 2020, w.e.f. 2026-27) — Teaching Scheme, Credit Assigned, and Examination Scheme tables (825 total marks, 24 credits).
+      </p>
+    </section>
+  </div>
+
+  <script src="calc.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
