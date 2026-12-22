@@ -7,24 +7,37 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="page-bg" aria-hidden="true"></div>
   <div class="page-shell">
     <header class="page-header">
       <div class="header-copy">
-        <div class="eyebrow">University of Mumbai · B.E. Computer Engineering · NEP 2020 (w.e.f. 2026-27)</div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          University of Mumbai · B.E. Computer Engineering · NEP 2020 (w.e.f. 2026-27)
+        </div>
         <h1>Semester V — Marks &amp; SGPA Calculator</h1>
         <p class="subtitle">
-          Enter your marks below to compute subject-wise grades, grade points, and your official 24-credit SGPA pointer.
+          Enter your assessment marks below to calculate subject-wise grades, grade points, and your official 24-credit SGPA pointer.
         </p>
       </div>
       <div class="header-actions">
-        <button type="button" id="btn-sample" class="btn btn-secondary">Load Sample Marks</button>
-        <button type="button" id="btn-clear" class="btn btn-ghost">Clear All</button>
+        <button type="button" id="btn-clear" class="btn btn-clear" title="Clear all entered marks">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 6h18"/>
+            <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          </svg>
+          <span>Clear All</span>
+        </button>
       </div>
     </header>
 
     <section class="kpi-grid" aria-label="SGPA Summary">
       <div class="kpi-card kpi-primary">
-        <div class="kpi-label">SGPA Pointer</div>
+        <div class="kpi-top">
+          <div class="kpi-label">SGPA Pointer</div>
+          <span class="kpi-pill">24 Credits</span>
+        </div>
         <div class="kpi-value-row">
           <span id="kpi-sgpa" class="kpi-value">0.00</span>
           <span class="kpi-denom">/ 10.00</span>
@@ -33,7 +46,9 @@
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-label">Total Marks Obtained</div>
+        <div class="kpi-top">
+          <div class="kpi-label">Total Marks Obtained</div>
+        </div>
         <div class="kpi-value-row">
           <span id="kpi-total-marks" class="kpi-value">0</span>
           <span class="kpi-denom">/ 825</span>
@@ -44,7 +59,9 @@
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-label">Overall Percentage</div>
+        <div class="kpi-top">
+          <div class="kpi-label">Overall Percentage</div>
+        </div>
         <div class="kpi-value-row">
           <span id="kpi-overall-pct" class="kpi-value">0.00%</span>
         </div>
@@ -52,7 +69,9 @@
       </div>
 
       <div class="kpi-card">
-        <div class="kpi-label">Weighted Grade Points</div>
+        <div class="kpi-top">
+          <div class="kpi-label">Weighted Grade Points</div>
+        </div>
         <div class="kpi-value-row">
           <span id="kpi-gp-credit" class="kpi-value">0</span>
           <span class="kpi-denom">/ 240</span>
@@ -68,12 +87,16 @@
 
     <section class="card" aria-labelledby="section-entry-title">
       <div class="card-header">
-        <div>
-          <h2 id="section-entry-title">1. Marks Entry</h2>
-          <p class="card-desc">
-            Enter obtained marks in the highlighted fields. Max marks (<span class="fixed-hint">blue</span>) are fixed by the Semester V scheme; totals update automatically. Blank fields count as 0.
-          </p>
+        <div class="card-title-row">
+          <span class="step-badge">01</span>
+          <div>
+            <h2 id="section-entry-title">Marks Entry</h2>
+            <p class="card-desc">
+              Enter obtained marks in the highlighted fields. Max marks (<span class="fixed-hint">blue</span>) are fixed by the Semester V scheme; totals update live. Blank fields count as 0.
+            </p>
+          </div>
         </div>
+        <div id="entry-status-pill" class="status-pill">0 / 26 entered</div>
       </div>
 
       <div class="table-wrap">
@@ -94,27 +117,22 @@
           <tfoot>
             <tr class="total-row">
               <td>TOTAL</td>
-              <td id="tot-iat1" class="num-cell">0</td>
-              <td id="tot-iat2" class="num-cell">0</td>
-              <td class="num-cell">
-                <span id="tot-iat-obt">0</span>
-                <span class="max-tag">/ <span id="tot-iat-max" class="fixed-val">200</span></span>
+              <td id="tot-iat1" class="num-cell" data-label="Total IAT-I">0</td>
+              <td id="tot-iat2" class="num-cell" data-label="Total IAT-II">0</td>
+              <td class="num-cell" data-label="Total IAT">
+                <span class="inline-pair"><span id="tot-iat-obt">0</span> <span class="max-tag">/ <span id="tot-iat-max" class="fixed-val">200</span></span></span>
               </td>
-              <td class="num-cell">
-                <span id="tot-end-obt">0</span>
-                <span class="max-tag">/ <span id="tot-end-max" class="fixed-val">300</span></span>
+              <td class="num-cell" data-label="Total End Sem">
+                <span class="inline-pair"><span id="tot-end-obt">0</span> <span class="max-tag">/ <span id="tot-end-max" class="fixed-val">300</span></span></span>
               </td>
-              <td class="num-cell">
-                <span id="tot-tw-obt">0</span>
-                <span class="max-tag">/ <span id="tot-tw-max" class="fixed-val">225</span></span>
+              <td class="num-cell" data-label="Total Term Work">
+                <span class="inline-pair"><span id="tot-tw-obt">0</span> <span class="max-tag">/ <span id="tot-tw-max" class="fixed-val">225</span></span></span>
               </td>
-              <td class="num-cell">
-                <span id="tot-oral-obt">0</span>
-                <span class="max-tag">/ <span id="tot-oral-max" class="fixed-val">100</span></span>
+              <td class="num-cell" data-label="Total Oral & Pract.">
+                <span class="inline-pair"><span id="tot-oral-obt">0</span> <span class="max-tag">/ <span id="tot-oral-max" class="fixed-val">100</span></span></span>
               </td>
-              <td class="num-cell grand-total-cell">
-                <span id="tot-grand-obt">0</span>
-                <span class="max-tag">/ <span id="tot-grand-max" class="fixed-val">825</span></span>
+              <td class="num-cell grand-total-cell" data-label="Grand Total">
+                <span class="inline-pair"><span id="tot-grand-obt">0</span> <span class="max-tag">/ <span id="tot-grand-max" class="fixed-val">825</span></span></span>
               </td>
             </tr>
           </tfoot>
@@ -128,11 +146,14 @@
 
     <section class="card" aria-labelledby="section-sgpa-title">
       <div class="card-header">
-        <div>
-          <h2 id="section-sgpa-title">2. SGPA Calculation — Official 12-Subject Structure</h2>
-          <p class="card-desc">
-            Marks Obtained and Max Marks are linked directly from your entries above; Credit values (<span class="fixed-hint">blue</span>) are fixed by the Semester V Examination Scheme.
-          </p>
+        <div class="card-title-row">
+          <span class="step-badge">02</span>
+          <div>
+            <h2 id="section-sgpa-title">SGPA Calculation — Official 12-Subject Structure</h2>
+            <p class="card-desc">
+              Marks Obtained and Max Marks are linked directly from your entries above; Credit values (<span class="fixed-hint">blue</span>) are fixed by the Semester V Examination Scheme.
+            </p>
+          </div>
         </div>
       </div>
 
@@ -183,9 +204,12 @@
 
     <section class="card scale-card" aria-labelledby="section-scale-title">
       <div class="card-header">
-        <div>
-          <h2 id="section-scale-title">3. Grading Scale Reference</h2>
-          <p class="card-desc">Exact percentage-to-grade mapping used per subject in the Semester V scheme.</p>
+        <div class="card-title-row">
+          <span class="step-badge">03</span>
+          <div>
+            <h2 id="section-scale-title">Grading Scale Reference</h2>
+            <p class="card-desc">Exact percentage-to-grade mapping used per subject in the Semester V scheme, with live subject counts.</p>
+          </div>
         </div>
       </div>
       <div id="grade-scale-grid" class="grade-scale-grid"></div>

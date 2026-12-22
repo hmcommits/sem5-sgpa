@@ -4,23 +4,14 @@
   const STORAGE_KEY = 'mu_sem5_pointer_marks_v1';
   const calc = window.Sem5Calc;
 
-  // Sample realistic marks for quick previewing
-  const SAMPLE_MARKS = {
-    se: { iat1: 16, iat2: 17, endSem: 46, tw: 22, oral: 21 },
-    cn: { iat1: 15, iat2: 18, endSem: 42, tw: 21, oral: 20 },
-    aisc: { iat1: 18, iat2: 17, endSem: 50, tw: 23, oral: 23 },
-    pe1: { iat1: 14, iat2: 16, endSem: 44, tw: 20 },
-    mdm: { iat1: 17, iat2: 16, endSem: 48, tw: 22, oral: 22 },
-    oe: { tw: 44 },
-    iks: { tw: 46 },
-  };
-
   /** @type {Object<string, Object<string, HTMLInputElement>>} */
   const inputRefs = {};
   /** @type {Object<string, Object<string, HTMLElement>>} */
   const entryCellRefs = {};
   /** @type {Object<string, Object<string, HTMLElement>>} */
   const sgpaCellRefs = {};
+  /** @type {Object<string, {card: HTMLElement, count: HTMLElement}>} */
+  const scaleRefs = {};
 
   function gradeClassName(grade) {
     if (grade === 'A+') return 'grade-Ap';
@@ -30,7 +21,6 @@
 
   function formatNumberDisplay(num) {
     const clean = calc.cleanFloat(num);
-    if (Number.isInteger(clean)) return String(clean);
     return String(clean);
   }
 
@@ -43,6 +33,7 @@
   function createInput(subjectId, field, ariaLabel, maxHint) {
     const input = document.createElement('input');
     input.type = 'number';
+    input.inputMode = 'decimal';
     input.step = 'any';
     input.min = '0';
     if (typeof maxHint === 'number') {
@@ -68,6 +59,7 @@
 
       // Subject name
       const tdName = document.createElement('td');
+      tdName.className = 'entry-subject-cell';
       const nameSpan = document.createElement('span');
       nameSpan.className = 'subject-name';
       nameSpan.textContent = spec.name;
@@ -83,11 +75,13 @@
       // IAT-I
       const tdIat1 = document.createElement('td');
       tdIat1.className = 'num-cell';
+      tdIat1.dataset.label = 'IAT-I';
       if (spec.hasTheory) {
         const inp1 = createInput(spec.id, 'iat1', spec.name + ' IAT-I', spec.maxIat);
         inputRefs[spec.id].iat1 = inp1;
         tdIat1.appendChild(inp1);
       } else {
+        tdIat1.classList.add('is-na-cell');
         tdIat1.innerHTML = '<span class="na-dash">—</span>';
       }
       tr.appendChild(tdIat1);
@@ -95,11 +89,13 @@
       // IAT-II
       const tdIat2 = document.createElement('td');
       tdIat2.className = 'num-cell';
+      tdIat2.dataset.label = 'IAT-II';
       if (spec.hasTheory) {
         const inp2 = createInput(spec.id, 'iat2', spec.name + ' IAT-II', spec.maxIat);
         inputRefs[spec.id].iat2 = inp2;
         tdIat2.appendChild(inp2);
       } else {
+        tdIat2.classList.add('is-na-cell');
         tdIat2.innerHTML = '<span class="na-dash">—</span>';
       }
       tr.appendChild(tdIat2);
@@ -107,21 +103,26 @@
       // Total IAT
       const tdIatTot = document.createElement('td');
       tdIatTot.className = 'num-cell iat-total-cell';
+      tdIatTot.dataset.label = 'Total IAT';
       if (spec.hasTheory) {
+        const pair = document.createElement('span');
+        pair.className = 'inline-pair';
         const spanObt = document.createElement('span');
         spanObt.textContent = '0';
         const spanMax = document.createElement('span');
         spanMax.className = 'max-tag';
         spanMax.innerHTML = ' / <span class="fixed-val">' + spec.maxIat + '</span>';
+        pair.appendChild(spanObt);
+        pair.appendChild(spanMax);
         const warnEl = document.createElement('span');
         warnEl.className = 'cell-warn-text';
-        tdIatTot.appendChild(spanObt);
-        tdIatTot.appendChild(spanMax);
+        tdIatTot.appendChild(pair);
         tdIatTot.appendChild(warnEl);
         entryCellRefs[spec.id].iatTd = tdIatTot;
         entryCellRefs[spec.id].iatSum = spanObt;
         entryCellRefs[spec.id].iatWarn = warnEl;
       } else {
+        tdIatTot.classList.add('is-na-cell');
         tdIatTot.innerHTML = '<span class="na-dash">—</span>';
       }
       tr.appendChild(tdIatTot);
@@ -129,6 +130,7 @@
       // End Sem
       const tdEnd = document.createElement('td');
       tdEnd.className = 'num-cell';
+      tdEnd.dataset.label = 'End Sem. Exam';
       if (spec.hasTheory) {
         const grp = document.createElement('div');
         grp.className = 'input-group';
@@ -145,6 +147,7 @@
         inputRefs[spec.id].endSem = inpEnd;
         entryCellRefs[spec.id].endWarn = warnEl;
       } else {
+        tdEnd.classList.add('is-na-cell');
         tdEnd.innerHTML = '<span class="na-dash">—</span>';
       }
       tr.appendChild(tdEnd);
@@ -152,6 +155,7 @@
       // Term Work
       const tdTw = document.createElement('td');
       tdTw.className = 'num-cell';
+      tdTw.dataset.label = 'Term Work (TW)';
       {
         const grp = document.createElement('div');
         grp.className = 'input-group';
@@ -173,6 +177,7 @@
       // Oral & Pract
       const tdOral = document.createElement('td');
       tdOral.className = 'num-cell';
+      tdOral.dataset.label = 'Oral & Pract.';
       if (spec.hasOral) {
         const grp = document.createElement('div');
         grp.className = 'input-group';
@@ -189,20 +194,25 @@
         inputRefs[spec.id].oral = inpOral;
         entryCellRefs[spec.id].oralWarn = warnEl;
       } else {
+        tdOral.classList.add('is-na-cell');
         tdOral.innerHTML = '<span class="na-dash">—</span>';
       }
       tr.appendChild(tdOral);
 
       // Row Total Obtained / Max
       const tdTot = document.createElement('td');
-      tdTot.className = 'num-cell';
+      tdTot.className = 'num-cell row-total-cell';
+      tdTot.dataset.label = 'Total Obtained';
+      const totPair = document.createElement('span');
+      totPair.className = 'inline-pair';
       const rowObt = document.createElement('strong');
       rowObt.textContent = '0';
       const rowMax = document.createElement('span');
       rowMax.className = 'max-tag';
       rowMax.innerHTML = ' / <span class="fixed-val">' + spec.totalMax + '</span>';
-      tdTot.appendChild(rowObt);
-      tdTot.appendChild(rowMax);
+      totPair.appendChild(rowObt);
+      totPair.appendChild(rowMax);
+      tdTot.appendChild(totPair);
       entryCellRefs[spec.id].rowObt = rowObt;
       tr.appendChild(tdTot);
 
@@ -214,9 +224,18 @@
     const tbody = document.getElementById('sgpa-tbody');
     tbody.innerHTML = '';
 
+    const courseGroupOrder = [];
     calc.SGPA_SUBJECTS.forEach(function (item, idx) {
+      if (courseGroupOrder.indexOf(item.sourceId) === -1) {
+        courseGroupOrder.push(item.sourceId);
+      }
+      const groupIndex = courseGroupOrder.indexOf(item.sourceId);
+
       sgpaCellRefs[item.id] = {};
       const tr = document.createElement('tr');
+      if (groupIndex % 2 === 1) {
+        tr.classList.add('group-alt');
+      }
 
       const tdIdx = document.createElement('td');
       tdIdx.className = 'idx-cell';
@@ -266,7 +285,7 @@
       tr.appendChild(tdGp);
 
       const tdGpCredit = document.createElement('td');
-      tdGpCredit.className = 'num-cell';
+      tdGpCredit.className = 'num-cell gpxc-cell';
       tdGpCredit.textContent = '0';
       sgpaCellRefs[item.id].gpXCredit = tdGpCredit;
       tr.appendChild(tdGpCredit);
@@ -283,10 +302,20 @@
       const card = document.createElement('div');
       card.className = 'scale-item';
 
+      const topRow = document.createElement('div');
+      topRow.className = 'scale-top';
+
       const badge = document.createElement('span');
       badge.className = 'grade-badge ' + gradeClassName(entry.grade);
       badge.textContent = entry.grade;
-      card.appendChild(badge);
+      topRow.appendChild(badge);
+
+      const countEl = document.createElement('span');
+      countEl.className = 'scale-count';
+      countEl.textContent = '0';
+      topRow.appendChild(countEl);
+
+      card.appendChild(topRow);
 
       const gpEl = document.createElement('div');
       gpEl.className = 'scale-gp';
@@ -298,6 +327,7 @@
       rangeEl.textContent = entry.range;
       card.appendChild(rangeEl);
 
+      scaleRefs[entry.grade] = { card: card, count: countEl };
       grid.appendChild(card);
     });
   }
@@ -342,6 +372,10 @@
     }
   }
 
+  function syncInputFilledClass(inputEl) {
+    inputEl.classList.toggle('has-value', inputEl.value.trim() !== '');
+  }
+
   function renderCalculation() {
     const state = readStateFromInputs();
     const res = calc.calculateSem5(state);
@@ -363,14 +397,19 @@
         refs.iat1.classList.toggle('is-invalid', Boolean(fw.iat1 || fw.iatSum));
         refs.iat2.classList.toggle('is-invalid', Boolean(fw.iat2 || fw.iatSum));
         refs.endSem.classList.toggle('is-invalid', Boolean(fw.endSem));
+        syncInputFilledClass(refs.iat1);
+        syncInputFilledClass(refs.iat2);
+        syncInputFilledClass(refs.endSem);
         cells.endWarn.textContent = fw.endSem || '';
       }
 
       refs.tw.classList.toggle('is-invalid', Boolean(fw.tw));
+      syncInputFilledClass(refs.tw);
       cells.twWarn.textContent = fw.tw || '';
 
       if (row.spec.hasOral) {
         refs.oral.classList.toggle('is-invalid', Boolean(fw.oral));
+        syncInputFilledClass(refs.oral);
         cells.oralWarn.textContent = fw.oral || '';
       }
 
@@ -392,7 +431,12 @@
     document.getElementById('tot-grand-obt').textContent = formatNumberDisplay(et.grandObtained);
     document.getElementById('tot-grand-max').textContent = String(et.grandMax);
 
-    // 12-subject SGPA table
+    // Count grade distribution while updating 12-subject SGPA table
+    const gradeCounts = {};
+    calc.GRADE_SCALE.forEach(function (g) {
+      gradeCounts[g.grade] = 0;
+    });
+
     res.sgpaRows.forEach(function (row) {
       const cells = sgpaCellRefs[row.id];
       cells.obt.textContent = formatNumberDisplay(row.obtained);
@@ -402,6 +446,14 @@
       cells.badge.className = 'grade-badge ' + gradeClassName(row.grade);
       cells.gp.textContent = String(row.gp);
       cells.gpXCredit.textContent = formatNumberDisplay(row.gpXCredit);
+      gradeCounts[row.grade] = (gradeCounts[row.grade] || 0) + 1;
+    });
+
+    calc.GRADE_SCALE.forEach(function (g) {
+      const ref = scaleRefs[g.grade];
+      const count = gradeCounts[g.grade] || 0;
+      ref.count.textContent = count > 0 ? count + '×' : '0';
+      ref.card.classList.toggle('is-active', count > 0 && res.progress.enteredFields > 0);
     });
 
     const st = res.sgpaTotals;
@@ -431,6 +483,18 @@
     document.getElementById('kpi-gp-credit').textContent = formatNumberDisplay(st.totalGpXCredit);
     document.getElementById('kpi-progress').textContent =
       st.totalCredits + ' Credits · ' + res.progress.enteredFields + ' / ' + res.progress.totalFields + ' fields entered';
+
+    const statusPill = document.getElementById('entry-status-pill');
+    if (res.progress.enteredFields === res.progress.totalFields) {
+      statusPill.textContent = 'All ' + res.progress.totalFields + ' fields entered';
+      statusPill.classList.add('is-complete');
+    } else {
+      statusPill.textContent = res.progress.enteredFields + ' / ' + res.progress.totalFields + ' entered';
+      statusPill.classList.remove('is-complete');
+    }
+
+    const clearBtn = document.getElementById('btn-clear');
+    clearBtn.disabled = res.progress.enteredFields === 0;
 
     // Validation Banner
     const banner = document.getElementById('validation-banner');
@@ -472,11 +536,6 @@
 
     document.getElementById('btn-clear').addEventListener('click', function () {
       writeStateToInputs(null);
-      renderCalculation();
-    });
-
-    document.getElementById('btn-sample').addEventListener('click', function () {
-      writeStateToInputs(SAMPLE_MARKS);
       renderCalculation();
     });
   }
